@@ -1,0 +1,373 @@
+openapi: 3.0.0
+info:
+  title: Pod Supabase API
+  version: 1.0.0
+servers:
+  - url: /rest/v1
+
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        username:
+          type: string
+        avatar_url:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+      required: [id, email, username]
+
+    Pod:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        emoji:
+          type: string
+        description:
+          type: string
+          nullable: true
+        is_public:
+          type: boolean
+          nullable: true
+        invite_code:
+          type: string
+        created_by:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+      required: [id, name, emoji, invite_code, created_by]
+
+    PodInsert:
+      type: object
+      properties:
+        name:
+          type: string
+        emoji:
+          type: string
+        description:
+          type: string
+          nullable: true
+        is_public:
+          type: boolean
+        invite_code:
+          type: string
+        created_by:
+          type: string
+          format: uuid
+      required: [name, emoji, invite_code, created_by]
+
+    PodMember:
+      type: object
+      properties:
+        pod_id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        is_admin:
+          type: boolean
+          nullable: true
+        joined_at:
+          type: string
+          format: date-time
+          nullable: true
+      required: [pod_id, user_id]
+
+    Checkin:
+      type: object
+      properties:
+        pod_id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+      required: [pod_id, user_id, date]
+
+    CheckinInsert:
+      type: object
+      properties:
+        pod_id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+      required: [pod_id, user_id, date]
+
+  parameters:
+    selectParam:
+      name: select
+      in: query
+      schema:
+        type: string
+    filterParam:
+      name: id
+      in: query
+      schema:
+        type: string
+    orderParam:
+      name: order
+      in: query
+      schema:
+        type: string
+    limitParam:
+      name: limit
+      in: query
+      schema:
+        type: integer
+    podIdFilter:
+      name: pod_id
+      in: query
+      schema:
+        type: string
+    userIdFilter:
+      name: user_id
+      in: query
+      schema:
+        type: string
+    dateFilter:
+      name: date
+      in: query
+      schema:
+        type: string
+    inviteCodeFilter:
+      name: invite_code
+      in: query
+      schema:
+        type: string
+    isPublicFilter:
+      name: is_public
+      in: query
+      schema:
+        type: string
+
+paths:
+  /pods:
+    get:
+      operationId: getPods
+      tags: [pods]
+      parameters:
+        - $ref: '#/components/parameters/selectParam'
+        - $ref: '#/components/parameters/filterParam'
+        - $ref: '#/components/parameters/orderParam'
+        - $ref: '#/components/parameters/limitParam'
+        - $ref: '#/components/parameters/isPublicFilter'
+        - $ref: '#/components/parameters/inviteCodeFilter'
+        - name: created_by
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of pods
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Pod'
+    post:
+      operationId: createPod
+      tags: [pods]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PodInsert'
+      responses:
+        '201':
+          description: Created pod
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Pod'
+
+  /pods/{id}:
+    patch:
+      operationId: updatePod
+      tags: [pods]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PodInsert'
+      responses:
+        '200':
+          description: Updated pod
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Pod'
+    delete:
+      operationId: deletePod
+      tags: [pods]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Deleted
+
+  /checkins:
+    get:
+      operationId: getCheckins
+      tags: [checkins]
+      parameters:
+        - $ref: '#/components/parameters/selectParam'
+        - $ref: '#/components/parameters/podIdFilter'
+        - $ref: '#/components/parameters/userIdFilter'
+        - $ref: '#/components/parameters/dateFilter'
+        - $ref: '#/components/parameters/orderParam'
+        - $ref: '#/components/parameters/limitParam'
+      responses:
+        '200':
+          description: List of checkins
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Checkin'
+    post:
+      operationId: createCheckin
+      tags: [checkins]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckinInsert'
+      responses:
+        '201':
+          description: Created checkin
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Checkin'
+
+  /pod_members:
+    get:
+      operationId: getPodMembers
+      tags: [podMembers]
+      parameters:
+        - $ref: '#/components/parameters/selectParam'
+        - $ref: '#/components/parameters/podIdFilter'
+        - $ref: '#/components/parameters/userIdFilter'
+      responses:
+        '200':
+          description: List of pod members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PodMember'
+    post:
+      operationId: joinPod
+      tags: [podMembers]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PodMember'
+      responses:
+        '201':
+          description: Joined pod
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PodMember'
+    delete:
+      operationId: leavePod
+      tags: [podMembers]
+      parameters:
+        - $ref: '#/components/parameters/podIdFilter'
+        - $ref: '#/components/parameters/userIdFilter'
+      responses:
+        '204':
+          description: Left pod
+
+  /users:
+    get:
+      operationId: getUsers
+      tags: [users]
+      parameters:
+        - $ref: '#/components/parameters/selectParam'
+        - $ref: '#/components/parameters/filterParam'
+      responses:
+        '200':
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+    patch:
+      operationId: updateUser
+      tags: [users]
+      parameters:
+        - $ref: '#/components/parameters/filterParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+      responses:
+        '200':
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
