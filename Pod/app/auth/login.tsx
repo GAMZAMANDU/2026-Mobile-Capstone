@@ -47,21 +47,8 @@ export default function LoginScreen() {
 
         {/* Error Message */}
         {error && (
-          <Text style={styles.error}>
-            {error === 'Kakao auth not yet configured'
-              ? 'Kakao 로그인이 아직 설정되지 않았습니다.\nKakao OAuth 자격증명을 설정한 후 다시 시도해주세요.'
-              : error}
-          </Text>
+          <Text style={styles.error}>{error}</Text>
         )}
-
-        {/* Note */}
-        <Text style={styles.note}>
-          🔐 Kakao OAuth 설정 필요:{'\n'}
-          1. Kakao Developers에서 앱 생성{'\n'}
-          2. App ID & Secret 복사{'\n'}
-          3. .env 파일에 설정{'\n'}
-          4. Supabase에서 Kakao OAuth 공급자 활성화
-        </Text>
       </View>
     </View>
   );
@@ -129,16 +116,5 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: spacing.lg,
     lineHeight: 20,
-  },
-  note: {
-    color: colors.textSecondary,
-    fontSize: 12,
-    textAlign: 'left',
-    lineHeight: 18,
-    paddingTop: spacing.lg,
-    borderTopWidth: 1,
-    borderTopColor: colors.cardLight,
-    width: '100%',
-    paddingHorizontal: spacing.md,
   },
 });

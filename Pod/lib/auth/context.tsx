@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { supabase } from '../supabase/client';
+import { signInWithKakao as kakaoSignIn } from './kakao';
 import { Session } from '@supabase/supabase-js';
 
 interface AuthContextType {
@@ -54,14 +55,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signInWithKakao = async () => {
-    try {
-      // This will be implemented with real Kakao OAuth integration
-      // For now, placeholder
-      throw new Error('Kakao auth not yet configured');
-    } catch (error) {
-      console.error('Kakao sign in error:', error);
-      throw error;
-    }
+    await kakaoSignIn();
   };
 
   const signOut = async () => {
