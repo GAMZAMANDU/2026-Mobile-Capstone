@@ -72,6 +72,21 @@ components:
           format: uuid
       required: [name, emoji, invite_code, created_by]
 
+    PodUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        emoji:
+          type: string
+        description:
+          type: string
+          nullable: true
+        is_public:
+          type: boolean
+        invite_code:
+          type: string
+
     PodMember:
       type: object
       properties:
@@ -89,6 +104,15 @@ components:
           format: date-time
           nullable: true
       required: [pod_id, user_id]
+
+    UserUpdate:
+      type: object
+      properties:
+        username:
+          type: string
+        avatar_url:
+          type: string
+          nullable: true
 
     Checkin:
       type: object
@@ -228,7 +252,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PodInsert'
+              $ref: '#/components/schemas/PodUpdate'
       responses:
         '200':
           description: Updated pod
@@ -361,7 +385,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/User'
+              $ref: '#/components/schemas/UserUpdate'
       responses:
         '200':
           description: Updated user

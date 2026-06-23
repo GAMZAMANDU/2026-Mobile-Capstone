@@ -38,6 +38,15 @@ export interface PodInsert {
   created_by: string;
 }
 
+export interface PodUpdate {
+  name?: string;
+  emoji?: string;
+  /** @nullable */
+  description?: string | null;
+  is_public?: boolean;
+  invite_code?: string;
+}
+
 export interface PodMember {
   pod_id: string;
   user_id: string;
@@ -45,6 +54,12 @@ export interface PodMember {
   is_admin?: boolean | null;
   /** @nullable */
   joined_at?: string | null;
+}
+
+export interface UserUpdate {
+  username?: string;
+  /** @nullable */
+  avatar_url?: string | null;
 }
 
 export interface Checkin {

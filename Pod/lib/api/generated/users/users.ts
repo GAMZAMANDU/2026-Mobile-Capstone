@@ -26,7 +26,8 @@ import type {
 import type {
   GetUsersParams,
   UpdateUserParams,
-  User
+  User,
+  UserUpdate
 } from '../podSupabaseAPI.schemas';
 
 import { supabaseFetch } from '../../mutator';
@@ -192,7 +193,7 @@ export const getUpdateUserUrl = (params?: UpdateUserParams,) => {
   return stringifiedParams.length > 0 ? `/users?${stringifiedParams}` : `/users`
 }
 
-export const updateUser = async (user: User,
+export const updateUser = async (userUpdate: UserUpdate,
     params?: UpdateUserParams, options?: RequestInit): Promise<updateUserResponse> => {
 
   return supabaseFetch<updateUserResponse>(getUpdateUserUrl(params),
@@ -200,7 +201,7 @@ export const updateUser = async (user: User,
     ...options,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(user)
+    body: JSON.stringify(userUpdate)
   }
 );}
 
@@ -208,8 +209,8 @@ export const updateUser = async (user: User,
 
 
 export const getUpdateUserMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUser>>, TError,{data: User;params?: UpdateUserParams}, TContext>, request?: SecondParameter<typeof supabaseFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof updateUser>>, TError,{data: User;params?: UpdateUserParams}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUser>>, TError,{data: UserUpdate;params?: UpdateUserParams}, TContext>, request?: SecondParameter<typeof supabaseFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateUser>>, TError,{data: UserUpdate;params?: UpdateUserParams}, TContext> => {
 
 const mutationKey = ['updateUser'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -221,7 +222,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateUser>>, {data: User;params?: UpdateUserParams}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateUser>>, {data: UserUpdate;params?: UpdateUserParams}> = (props) => {
           const {data,params} = props ?? {};
 
           return  updateUser(data,params,requestOptions)
@@ -235,15 +236,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type UpdateUserMutationResult = NonNullable<Awaited<ReturnType<typeof updateUser>>>
-    export type UpdateUserMutationBody = User
+    export type UpdateUserMutationBody = UserUpdate
     export type UpdateUserMutationError = ErrorType<unknown>
 
     export const useUpdateUser = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUser>>, TError,{data: User;params?: UpdateUserParams}, TContext>, request?: SecondParameter<typeof supabaseFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUser>>, TError,{data: UserUpdate;params?: UpdateUserParams}, TContext>, request?: SecondParameter<typeof supabaseFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateUser>>,
         TError,
-        {data: User;params?: UpdateUserParams},
+        {data: UserUpdate;params?: UpdateUserParams},
         TContext
       > => {
       return useMutation(getUpdateUserMutationOptions(options), queryClient);

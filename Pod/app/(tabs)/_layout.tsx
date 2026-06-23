@@ -1,9 +1,6 @@
-import { BottomTabNavigationOptions, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Tabs } from 'expo-router';
 import { View, Text, StyleSheet } from 'react-native';
-import { colors, spacing, radius } from '@/lib/theme/tokens';
-import HomeScreen from './index';
-
-const Tab = createBottomTabNavigator();
+import { colors, spacing } from '@/lib/theme/tokens';
 
 function TabBarIcon({ name }: { name: string }) {
   return (
@@ -14,87 +11,39 @@ function TabBarIcon({ name }: { name: string }) {
 }
 
 export default function TabsLayout() {
-  const screenOptions: BottomTabNavigationOptions = {
-    headerShown: false,
-    tabBarStyle: {
-      backgroundColor: colors.background,
-      borderTopColor: colors.cardLight,
-      borderTopWidth: 1,
-      paddingBottom: spacing.sm,
-      paddingTop: spacing.sm,
-    },
-    tabBarLabelStyle: {
-      fontSize: 12,
-      color: colors.textSecondary,
-    },
-    tabBarActiveTintColor: colors.amber,
-    tabBarInactiveTintColor: colors.textSecondary,
-  };
-
   return (
-    <Tab.Navigator screenOptions={screenOptions}>
-      <Tab.Screen
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarStyle: {
+          backgroundColor: colors.background,
+          borderTopColor: colors.cardLight,
+          borderTopWidth: 1,
+          paddingBottom: spacing.sm,
+          paddingTop: spacing.sm,
+        },
+        tabBarLabelStyle: { fontSize: 12 },
+        tabBarActiveTintColor: colors.amber,
+        tabBarInactiveTintColor: colors.textSecondary,
+      }}
+    >
+      <Tabs.Screen
         name="index"
-        component={HomeScreen}
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <TabBarIcon name="🏠" />,
-        }}
+        options={{ title: 'Home', tabBarIcon: () => <TabBarIcon name="🏠" /> }}
       />
-      <Tab.Screen
+      <Tabs.Screen
         name="explore"
-        component={ExploreScreen}
-        options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <TabBarIcon name="🔍" />,
-        }}
+        options={{ title: 'Explore', tabBarIcon: () => <TabBarIcon name="🔍" /> }}
       />
-      <Tab.Screen
+      <Tabs.Screen
         name="profile"
-        component={ProfileScreen}
-        options={{
-          title: 'Profile',
-          tabBarIcon: ({ color }) => <TabBarIcon name="👤" />,
-        }}
+        options={{ title: 'Profile', tabBarIcon: () => <TabBarIcon name="👤" /> }}
       />
-    </Tab.Navigator>
-  );
-}
-
-function ExploreScreen() {
-  return (
-    <View style={styles.screen}>
-      <Text style={styles.text}>Explore (Coming Soon)</Text>
-    </View>
-  );
-}
-
-function ProfileScreen() {
-  return (
-    <View style={styles.screen}>
-      <Text style={styles.text}>Profile (Coming Soon)</Text>
-    </View>
+    </Tabs>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.background,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  text: {
-    color: colors.textPrimary,
-    fontSize: 16,
-  },
-  iconContainer: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    width: 32,
-    height: 32,
-  },
-  icon: {
-    fontSize: 20,
-  },
+  iconContainer: { justifyContent: 'center', alignItems: 'center', width: 32, height: 32 },
+  icon: { fontSize: 20 },
 });

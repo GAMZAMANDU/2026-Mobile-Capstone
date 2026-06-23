@@ -26,7 +26,8 @@ import type {
 import type {
   GetPodsParams,
   Pod,
-  PodInsert
+  PodInsert,
+  PodUpdate
 } from '../podSupabaseAPI.schemas';
 
 import { supabaseFetch } from '../../mutator';
@@ -261,14 +262,14 @@ export const getUpdatePodUrl = (id: string,) => {
 }
 
 export const updatePod = async (id: string,
-    podInsert: PodInsert, options?: RequestInit): Promise<updatePodResponse> => {
+    podUpdate: PodUpdate, options?: RequestInit): Promise<updatePodResponse> => {
 
   return supabaseFetch<updatePodResponse>(getUpdatePodUrl(id),
   {
     ...options,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(podInsert)
+    body: JSON.stringify(podUpdate)
   }
 );}
 
@@ -276,8 +277,8 @@ export const updatePod = async (id: string,
 
 
 export const getUpdatePodMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePod>>, TError,{id: string;data: PodInsert}, TContext>, request?: SecondParameter<typeof supabaseFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof updatePod>>, TError,{id: string;data: PodInsert}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePod>>, TError,{id: string;data: PodUpdate}, TContext>, request?: SecondParameter<typeof supabaseFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updatePod>>, TError,{id: string;data: PodUpdate}, TContext> => {
 
 const mutationKey = ['updatePod'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -289,7 +290,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePod>>, {id: string;data: PodInsert}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePod>>, {id: string;data: PodUpdate}> = (props) => {
           const {id,data} = props ?? {};
 
           return  updatePod(id,data,requestOptions)
@@ -303,15 +304,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type UpdatePodMutationResult = NonNullable<Awaited<ReturnType<typeof updatePod>>>
-    export type UpdatePodMutationBody = PodInsert
+    export type UpdatePodMutationBody = PodUpdate
     export type UpdatePodMutationError = ErrorType<unknown>
 
     export const useUpdatePod = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePod>>, TError,{id: string;data: PodInsert}, TContext>, request?: SecondParameter<typeof supabaseFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePod>>, TError,{id: string;data: PodUpdate}, TContext>, request?: SecondParameter<typeof supabaseFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updatePod>>,
         TError,
-        {id: string;data: PodInsert},
+        {id: string;data: PodUpdate},
         TContext
       > => {
       return useMutation(getUpdatePodMutationOptions(options), queryClient);
