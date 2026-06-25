@@ -65,7 +65,7 @@ export default function PodSettingsScreen() {
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.podTitle}>{pod.emoji} {pod.name}</Text>
+        <Text style={styles.podTitle}>{pod.name}</Text>
       </View>
 
       {/* Invite Code */}

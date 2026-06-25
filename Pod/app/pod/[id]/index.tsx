@@ -1,28 +1,28 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   View, Text, ScrollView, StyleSheet, TouchableOpacity,
-  ActivityIndicator, RefreshControl,
+  ActivityIndicator,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { colors, spacing, radius, typography } from '@/lib/theme/tokens';
+import { colors, spacing, typography, radius } from '@/lib/theme/tokens';
 import { useAuth } from '@/lib/auth/context';
 import { useGetPods, useGetPodMembers, useGetCheckins, useGetUsers } from '@/lib/api';
 import { useGrassData } from '@/lib/hooks/useGrassData';
 import { useTodayCheckin, useCheckin } from '@/lib/hooks/useCheckin';
 import { useStreaks } from '@/lib/hooks/useStreaks';
 import { format } from 'date-fns';
+import SymbolIcon from '@/components/SymbolIcon';
 import GrassGrid from '@/components/GrassGrid';
-import CompleteButton from '@/components/CompleteButton';
+import { GrassGridCompact } from '@/components/GrassGrid';
+import PillNav from '@/components/PillNav';
 
 export default function PodDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { user } = useAuth();
-  const [refreshing, setRefreshing] = useState(false);
 
   const { data: podsData } = useGetPods({ id: `eq.${id}` });
-  const pods = Array.isArray(podsData) ? podsData : [];
-  const pod = pods[0] ?? null;
+  const pod = (Array.isArray(podsData) ? podsData : [])[0] ?? null;
 
   const { data: membersData } = useGetPodMembers({ pod_id: `eq.${id}` });
   const members = Array.isArray(membersData) ? membersData : [];
@@ -41,6 +41,7 @@ export default function PodDetailScreen() {
     select: 'user_id',
   });
   const todayCheckins = Array.isArray(todayCheckinsData) ? todayCheckinsData : [];
+  const checkedSet = new Set(todayCheckins.map((c) => c.user_id));
 
   const { grassData, isLoading: grassLoading } = useGrassData(id!, user?.id ?? '');
   const { hasCheckedInToday } = useTodayCheckin(id!);
@@ -56,206 +57,178 @@ export default function PodDetailScreen() {
   }
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={() => setRefreshing(false)}
-          tintColor={colors.amber}
-        />
-      }
-    >
+    <View style={styles.root}>
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Text style={styles.backText}>← 뒤로</Text>
+        <TouchableOpacity onPress={() => router.back()}>
+          <Text style={styles.backText}>← Back</Text>
         </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => router.push(`/pod/${id}/settings`)}
-          style={styles.settingsBtn}
-        >
-          <Text style={styles.settingsText}>⚙️</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Pod Title */}
-      <View style={styles.titleSection}>
-        <Text style={styles.emoji}>{pod.emoji}</Text>
-        <Text style={styles.podName}>{pod.name}</Text>
-        {pod.description && (
-          <Text style={styles.description}>{pod.description}</Text>
-        )}
-        <View style={styles.meta}>
-          <Text style={styles.metaText}>
-            {pod.is_public ? '🌐 공개' : '🔒 비공개'}
-          </Text>
-          <Text style={styles.metaText}>👥 {members.length}명</Text>
+        <View style={styles.headerCenter}>
+          <Text style={{ fontSize: 13, fontWeight: '700', color: colors.textDim }}>{pod.name?.[0]?.toUpperCase()}</Text>
+          <Text style={styles.headerTitle}>{pod.name}</Text>
         </View>
+        <TouchableOpacity
+          style={styles.gearBtn}
+          onPress={() => router.push(`/pod/${id}/settings`)}
+        >
+          <SymbolIcon name="gearshape.fill" size={13} tintColor={colors.textDim} />
+        </TouchableOpacity>
       </View>
 
-      {/* Streak */}
-      <View style={styles.streakCard}>
-        <Text style={styles.streakNumber}>{streak}</Text>
-        <Text style={styles.streakLabel}>일 연속</Text>
-      </View>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Streak */}
+        <View style={styles.streakRow}>
+          <Text style={styles.streakNumber}>{streak}</Text>
+          <Text style={styles.streakUnit}> day streak </Text>
+          <SymbolIcon name="flame.fill" size={13} tintColor={colors.amber} />
+        </View>
 
-      {/* Complete Button */}
-      <View style={styles.checkinSection}>
-        <CompleteButton
+        {/* Check-in button */}
+        <TouchableOpacity
+          style={[styles.checkinBtn, hasCheckedInToday && styles.checkinBtnDone]}
           onPress={checkin}
-          done={hasCheckedInToday}
-          loading={isPending}
-        />
-      </View>
+          disabled={hasCheckedInToday || isPending}
+        >
+          {isPending ? (
+            <ActivityIndicator color={hasCheckedInToday ? colors.success : colors.amberText} />
+          ) : (
+            <Text style={[styles.checkinBtnText, hasCheckedInToday && styles.checkinBtnTextDone]}>
+              {hasCheckedInToday ? 'Done Today ✓' : 'Done Today!'}
+            </Text>
+          )}
+        </TouchableOpacity>
 
-      {/* My Grass Grid */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>나의 잔디</Text>
+        {/* Today's Check-ins */}
+        <Text style={styles.secLabel}>TODAY'S CHECK-INS</Text>
+        {members.map((m) => {
+          const isDone = checkedSet.has(m.user_id);
+          const isMe = m.user_id === user?.id;
+          const name = isMe ? `${usersById.get(m.user_id)?.username ?? 'me'} (me)` : (usersById.get(m.user_id)?.username ?? '멤버');
+          return (
+            <View key={m.user_id} style={styles.memberRow}>
+              <View style={[styles.memberDot, isDone ? styles.dotDone : styles.dotOff]} />
+              <Text style={styles.memberName}>{name}</Text>
+              <Text style={[styles.memberStatus, !isDone && styles.memberStatusOff]}>
+                {isDone ? 'Done ✓' : 'Not yet'}
+              </Text>
+            </View>
+          );
+        })}
+
+        {/* My Progress */}
+        <Text style={[styles.secLabel, { marginTop: 12 }]}>MY PROGRESS</Text>
         {grassLoading ? (
-          <ActivityIndicator color={colors.amber} style={{ marginTop: spacing.lg }} />
+          <ActivityIndicator color={colors.amber} style={{ marginHorizontal: 18, marginBottom: 14 }} />
         ) : (
-          <GrassGrid data={grassData} />
-        )}
-      </View>
-
-      {/* Today's Checkins Feed */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>오늘 완료한 멤버</Text>
-        {todayCheckins.length === 0 ? (
-          <Text style={styles.emptyText}>아직 아무도 완료하지 않았어요 🌱</Text>
-        ) : (
-          <View style={styles.checkinList}>
-            {todayCheckins.map((c, i) => (
-              <View key={i} style={styles.checkinItem}>
-                <View style={styles.checkinAvatar}>
-                  <Text style={styles.checkinAvatarText}>✓</Text>
-                </View>
-                <Text style={styles.checkinUserId}>
-                  {c.user_id === user?.id ? '나' : (usersById.get(c.user_id)?.username ?? '멤버')}
-                </Text>
-              </View>
-            ))}
+          <View style={{ marginHorizontal: 18, marginBottom: 14 }}>
+            <GrassGrid data={grassData} cellSize={8} gap={2} theme="dark" />
           </View>
         )}
-      </View>
 
-      {/* Members' Grass */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>멤버 잔디</Text>
-        {members
-          .filter((m) => m.user_id !== user?.id)
-          .map((member) => (
-            <MemberGrass
-              key={member.user_id}
-              podId={id!}
-              userId={member.user_id}
-              username={usersById.get(member.user_id)?.username ?? '멤버'}
-            />
-          ))}
-      </View>
-    </ScrollView>
+        {/* Members */}
+        <Text style={styles.secLabel}>MEMBERS</Text>
+        <View style={{ gap: 6, paddingHorizontal: 18, paddingBottom: 8 }}>
+          {members
+            .filter((m) => m.user_id !== user?.id)
+            .map((m) => (
+              <MemberMiniGrass
+                key={m.user_id}
+                podId={id!}
+                userId={m.user_id}
+                username={usersById.get(m.user_id)?.username ?? '멤버'}
+              />
+            ))}
+        </View>
+      </ScrollView>
+
+      <PillNav active="home" />
+    </View>
   );
 }
 
-function MemberGrass({ podId, userId, username }: { podId: string; userId: string; username: string }) {
+function MemberMiniGrass({ podId, userId, username }: { podId: string; userId: string; username: string }) {
   const { grassData, isLoading } = useGrassData(podId, userId);
-  const { streak } = useStreaks(podId, userId);
 
   return (
-    <View style={styles.memberGrassCard}>
-      <View style={styles.memberGrassHeader}>
-        <Text style={styles.memberName}>{username}</Text>
-        <Text style={styles.memberStreak}>{streak}일 연속</Text>
-      </View>
+    <View style={styles.memberGrass}>
+      <Text style={styles.memberGrassName}>{username.slice(0, 4)}</Text>
       {isLoading ? (
-        <ActivityIndicator color={colors.amber} size="small" />
+        <View style={{ flex: 1, height: 28 }} />
       ) : (
-        <GrassGrid data={grassData} cellSize={8} />
+        <View style={{ flex: 1 }}>
+          <GrassGridCompact data={grassData} cellSize={8} gap={2} theme="dark" cols={14} rows={3} />
+        </View>
       )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl },
+  root: { flex: 1, backgroundColor: colors.background },
   loading: { flex: 1, backgroundColor: colors.background, justifyContent: 'center', alignItems: 'center' },
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingTop: spacing.xl,
-    marginBottom: spacing.lg,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingHorizontal: 18, paddingTop: 52, paddingBottom: 14,
   },
-  backBtn: { padding: spacing.sm },
-  backText: { color: colors.amber, fontSize: 16 },
-  settingsBtn: { padding: spacing.sm },
-  settingsText: { fontSize: 20 },
-  titleSection: { alignItems: 'center', marginBottom: spacing.xl },
-  emoji: { fontSize: 48, marginBottom: spacing.md },
-  podName: {
-    fontSize: 28,
-    color: colors.textPrimary,
-    fontFamily: 'Instrument Serif',
-    fontWeight: '300',
-    textAlign: 'center',
-    marginBottom: spacing.sm,
+  backText: { fontSize: 12, color: colors.textDim },
+  headerCenter: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  headerTitle: {
+    fontSize: 14, fontWeight: '400', fontFamily: typography.serif, color: '#fff',
   },
-  description: {
-    fontSize: 14,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    marginBottom: spacing.md,
+  gearBtn: {
+    width: 26, height: 26, borderRadius: 8,
+    backgroundColor: colors.surface,
+    alignItems: 'center', justifyContent: 'center',
   },
-  meta: { flexDirection: 'row', gap: spacing.lg },
-  metaText: { color: colors.textTertiary, fontSize: 13 },
-  streakCard: {
-    backgroundColor: colors.cardLight,
-    borderRadius: radius.lg,
-    paddingVertical: spacing.xl,
-    alignItems: 'center',
-    marginBottom: spacing.xl,
+  content: { paddingBottom: 100 },
+  streakRow: {
+    flexDirection: 'row', alignItems: 'baseline', gap: 4,
+    paddingHorizontal: 18, marginBottom: 10,
   },
   streakNumber: {
-    fontSize: 48,
-    color: colors.amber,
-    fontFamily: 'Instrument Serif',
-    fontWeight: '400',
+    fontSize: 40, fontWeight: '300', color: colors.amber,
+    letterSpacing: -0.5, fontFamily: typography.serif, fontStyle: 'italic',
   },
-  streakLabel: { color: colors.textSecondary, fontSize: 14, marginTop: spacing.xs },
-  checkinSection: { marginBottom: spacing.xl },
-  section: { marginBottom: spacing.xxl },
-  sectionTitle: {
-    fontSize: 18,
-    color: colors.textPrimary,
-    fontFamily: 'Instrument Serif',
-    fontWeight: '400',
-    marginBottom: spacing.lg,
+  streakUnit: { fontSize: 13, color: colors.textDim, fontWeight: '400', letterSpacing: 0.3 },
+  checkinBtn: {
+    backgroundColor: colors.amber,
+    borderRadius: 20, paddingVertical: 14, paddingHorizontal: 18,
+    marginHorizontal: 18, marginBottom: 14, alignItems: 'center',
   },
-  emptyText: { color: colors.textTertiary, fontSize: 14 },
-  checkinList: { gap: spacing.sm },
-  checkinItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  checkinAvatar: {
-    width: 36, height: 36, borderRadius: 18,
-    backgroundColor: colors.success + '33',
-    justifyContent: 'center', alignItems: 'center',
+  checkinBtnDone: {
+    backgroundColor: colors.surface2,
+    borderWidth: 1, borderColor: colors.grassD[2],
   },
-  checkinAvatarText: { color: colors.success, fontSize: 16 },
-  checkinUserId: { color: colors.textPrimary, fontSize: 14 },
-  memberGrassCard: {
-    backgroundColor: colors.cardLight,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    marginBottom: spacing.md,
+  checkinBtnText: {
+    fontSize: 15, fontWeight: '900', color: colors.amberText, letterSpacing: -0.3,
   },
-  memberGrassHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: spacing.md,
+  checkinBtnTextDone: {
+    fontSize: 13, color: colors.grassD[4],
   },
-  memberName: { color: colors.textPrimary, fontSize: 14, fontWeight: '500' },
-  memberStreak: { color: colors.amber, fontSize: 13 },
+  secLabel: {
+    fontSize: 9, fontWeight: '700', letterSpacing: 1.5,
+    color: colors.textMuted, paddingHorizontal: 18,
+    marginBottom: 6,
+  },
+  memberRow: {
+    flexDirection: 'row', alignItems: 'center', gap: 10,
+    paddingHorizontal: 18, paddingVertical: 9,
+    borderBottomWidth: 1, borderBottomColor: colors.border, fontSize: 12,
+  },
+  memberDot: { width: 7, height: 7, borderRadius: 3.5, flexShrink: 0 },
+  dotDone: { backgroundColor: colors.grassD[4] },
+  dotOff: { backgroundColor: colors.textMuted },
+  memberName: { flex: 1, fontWeight: '600', color: '#fff', fontSize: 12 },
+  memberStatus: { fontSize: 9, color: colors.textDim },
+  memberStatusOff: { color: colors.textMuted },
+  memberGrass: {
+    flexDirection: 'row', alignItems: 'center', gap: 8,
+  },
+  memberGrassName: {
+    fontSize: 9, color: colors.textDim, fontWeight: '700', width: 24, flexShrink: 0,
+  },
 });

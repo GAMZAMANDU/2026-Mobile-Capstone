@@ -87,7 +87,7 @@ export default function JoinPodScreen() {
               <ActivityIndicator color={colors.amber} style={{ marginTop: spacing.lg }} />
             ) : pod ? (
               <View style={styles.foundPod}>
-                <Text style={styles.foundEmoji}>{pod.emoji}</Text>
+                <Text style={styles.foundEmoji}>{pod.name?.[0]?.toUpperCase()}</Text>
                 <Text style={styles.foundName}>{pod.name}</Text>
               </View>
             ) : (
@@ -130,7 +130,7 @@ export default function JoinPodScreen() {
                   onPress={() => handleJoinPublic(item.id)}
                   disabled={isPending}
                 >
-                  <Text style={styles.foundEmoji}>{item.emoji}</Text>
+                  <Text style={styles.foundEmoji}>{item.name?.[0]?.toUpperCase()}</Text>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.foundName}>{item.name}</Text>
                     {item.description && (
@@ -215,7 +215,13 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     padding: spacing.lg,
   },
-  foundEmoji: { fontSize: 32 },
+  foundEmoji: {
+    width: 40, height: 40, borderRadius: 12,
+    backgroundColor: colors.cardAmber,
+    fontSize: 18, fontWeight: '900', color: colors.cardText,
+    textAlign: 'center', lineHeight: 40,
+    flexShrink: 0,
+  },
   foundName: { color: colors.textPrimary, fontSize: 16, fontWeight: '600' },
   podDesc: { color: colors.textTertiary, fontSize: 13, marginTop: 2 },
   notFound: { color: colors.textTertiary, fontSize: 14, textAlign: 'center', marginTop: spacing.lg },
