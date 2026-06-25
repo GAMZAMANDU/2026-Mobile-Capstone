@@ -1,74 +1,43 @@
-// Pod Design System Tokens
-// Black background, amber accent, serif typography
-
 export const colors = {
   background: '#000000',
-  surface: '#1a1a1a',
-  cardLight: '#2a2a2a',
-  cardDark: '#111111',
+  surface: '#161616',
+  surface2: '#222222',
+  border: '#2C2C2C',
 
   // Accent
   amber: '#F5C900',
-  amberDark: '#d4a100',
-  amberLight: '#ffd940',
+  amberText: '#1A1200',
+
+  // Text on dark background
+  textPrimary: '#ffffff',
+  textDim: '#888888',
+  textMuted: '#444444',
+  // legacy aliases
+  textSecondary: '#888888',
+  textTertiary: '#444444',
+
+  // Light-colored pod cards (placed on dark bg)
+  cardGray: '#E9E9E9',
+  cardAmber: '#F5C900',
+  cardGreen: '#D8EED8',
+  cardText: '#0A0A0A',
+  cardDim: '#666666',
+
+  // Dark surface cards (kept for form fields, settings rows)
+  cardLight: '#222222',
+  cardDark: '#111111',
+
+  // Floating pill nav
+  pillNav: '#1C1C1E',
+
+  // Grass on light card
+  grassL: ['#C8D8C8', '#8EBE90', '#52965A', '#287030', '#0F4E18'],
+  // Grass on dark background
+  grassD: ['#1A281A', '#2A4E2A', '#3D7A3D', '#52A852', '#6FD97A'],
 
   // Status
-  success: '#22c55e',
-  successDark: '#16a34a',
+  success: '#6FD97A',
   error: '#ef4444',
-  errorDark: '#dc2626',
-
-  // Neutrals
-  gray50: '#f9fafb',
-  gray100: '#f3f4f6',
-  gray200: '#e5e7eb',
-  gray300: '#d1d5db',
-  gray400: '#9ca3af',
-  gray500: '#6b7280',
-  gray600: '#4b5563',
-  gray700: '#374151',
-  gray800: '#1f2937',
-  gray900: '#111827',
-
-  // Text
-  textPrimary: '#ffffff',
-  textSecondary: '#a0a0a0',
-  textTertiary: '#666666',
-};
-
-export const typography = {
-  // Serif headings: Instrument Serif / New York
-  heading: {
-    fontFamily: 'Instrument Serif',
-    fontSize: 32,
-    fontWeight: '400',
-    lineHeight: 1.2,
-    letterSpacing: -0.5,
-  },
-  subheading: {
-    fontFamily: 'Instrument Serif',
-    fontSize: 24,
-    fontWeight: '400',
-    lineHeight: 1.3,
-  },
-  body: {
-    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI"',
-    fontSize: 16,
-    fontWeight: '400',
-    lineHeight: 1.5,
-  },
-  bodySmall: {
-    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI"',
-    fontSize: 14,
-    fontWeight: '400',
-    lineHeight: 1.5,
-  },
-  caption: {
-    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI"',
-    fontSize: 12,
-    fontWeight: '400',
-    lineHeight: 1.4,
-  },
 };
 
 export const spacing = {
@@ -84,13 +53,11 @@ export const radius = {
   sm: 4,
   md: 8,
   lg: 12,
-  pill: 24,
+  xl: 20,
+  pill: 40,
   full: 9999,
 };
 
-export const shadows = {
-  none: 'none',
-  // Pod design: minimal shadows, rely on color/tint
-  sm: '0 1px 2px rgba(0, 0, 0, 0.1)',
-  md: '0 4px 6px rgba(0, 0, 0, 0.15)',
+export const typography = {
+  serif: 'Georgia',
 };
