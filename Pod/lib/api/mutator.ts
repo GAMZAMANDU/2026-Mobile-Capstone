@@ -1,5 +1,3 @@
-import { supabase } from '../supabase/client';
-
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL!;
 const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!;
 
@@ -13,14 +11,10 @@ export const supabaseFetch = async <T>(
   url: string,
   options: RequestInit = {}
 ): Promise<T> => {
-  const { data: { session } } = await supabase.auth.getSession();
-
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     'apikey': SUPABASE_ANON_KEY,
-    'Authorization': session
-      ? `Bearer ${session.access_token}`
-      : `Bearer ${SUPABASE_ANON_KEY}`,
+    'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
     ...(options.headers as Record<string, string> || {}),
   };
 
