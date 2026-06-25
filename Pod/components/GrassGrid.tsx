@@ -1,75 +1,99 @@
 import React, { useMemo } from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { colors } from '@/lib/theme/tokens';
-import { GrassDay } from '@/lib/hooks/useGrassData';
+import type { GrassDay } from '@/lib/hooks/useGrassData';
 
 interface GrassGridProps {
   data: GrassDay[];
   cellSize?: number;
   gap?: number;
-  darkCard?: boolean;
+  theme?: 'light' | 'dark';
+  // compact: render as flat wrapped grid (no scroll), for mini cards
+  compact?: boolean;
+  cols?: number;  // columns in compact mode (default 14)
+  rows?: number;  // rows in compact mode (default 3)
 }
 
-const WEEKS = 53;
-const DAYS_PER_WEEK = 7;
+function grassColor(checked: boolean, theme: 'light' | 'dark', intensity: number): string {
+  const palette = theme === 'light' ? colors.grassL : colors.grassD;
+  if (!checked) return palette[0];
+  if (intensity < 0.3) return palette[1];
+  if (intensity < 0.65) return palette[2];
+  if (intensity < 0.88) return palette[3];
+  return palette[4];
+}
 
-export default function GrassGrid({ data, cellSize = 10, gap = 2, darkCard = false }: GrassGridProps) {
-  // Pad data to fill full 53 weeks (371 days), align to Sunday start
-  const grid = useMemo(() => {
-    // Split into 7-row columns (weeks)
-    const cols: GrassDay[][] = [];
-    const startPad = 365 - data.length;
-    const paddedData: (GrassDay | null)[] = [
-      ...Array(startPad).fill(null),
-      ...data,
+// Compact: flat wrapped grid showing last cols×rows days
+export function GrassGridCompact({ data, cellSize = 10, gap = 2, theme = 'dark', cols = 14, rows = 3 }: GrassGridProps) {
+  const cells = useMemo(() => {
+    const total = cols * rows;
+    const slice = data.slice(-total);
+    const pad = total - slice.length;
+    return [
+      ...Array(pad).fill({ date: '', checked: false } as GrassDay),
+      ...slice,
     ];
+  }, [data, cols, rows]);
 
-    // Add leading empty days to align first day to correct weekday
+  const cellWidth = cellSize;
+
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
+      {cells.map((day, i) => (
+        <View
+          key={i}
+          style={{
+            width: cellWidth,
+            height: cellWidth,
+            borderRadius: 2,
+            backgroundColor: day.checked ? grassColor(true, theme, 0.5) : (theme === 'light' ? colors.grassL[0] : colors.grassD[0]),
+          }}
+        />
+      ))}
+    </View>
+  );
+}
+
+// Full scrollable 365-day weekly grid
+export default function GrassGrid({ data, cellSize = 10, gap = 2, theme = 'dark' }: GrassGridProps) {
+  const WEEKS = 53;
+  const DAYS = 7;
+
+  const grid = useMemo(() => {
+    const pad = 365 - data.length;
+    const padded: (GrassDay | null)[] = [...Array(pad).fill(null), ...data];
     const firstDate = data[0]?.date;
-    let leadingEmpty = 0;
-    if (firstDate) {
-      const dayOfWeek = new Date(firstDate).getDay(); // 0=Sun
-      leadingEmpty = dayOfWeek;
-    }
+    let leading = 0;
+    if (firstDate) leading = new Date(firstDate).getDay();
+    const all = [...Array(leading).fill(null), ...padded];
 
-    const padded = [...Array(leadingEmpty).fill(null), ...paddedData];
-
-    for (let i = 0; i < WEEKS; i++) {
-      const week: GrassDay[] = [];
-      for (let j = 0; j < DAYS_PER_WEEK; j++) {
-        const idx = i * DAYS_PER_WEEK + j;
-        week.push(padded[idx] || { date: '', checked: false });
+    const cols: (GrassDay | null)[][] = [];
+    for (let w = 0; w < WEEKS; w++) {
+      const week: (GrassDay | null)[] = [];
+      for (let d = 0; d < DAYS; d++) {
+        week.push(all[w * DAYS + d] ?? null);
       }
       cols.push(week);
     }
     return cols;
   }, [data]);
 
-  const checkedColor = darkCard ? colors.success : '#16a34a';
-  const emptyColor = darkCard ? '#1a2a1a' : colors.cardDark;
-
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.scrollContent}
-    >
-      <View style={styles.grid}>
-        {grid.map((week, wIdx) => (
-          <View key={wIdx} style={styles.week}>
-            {week.map((day, dIdx) => (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+      <View style={{ flexDirection: 'row', gap }}>
+        {grid.map((week, wi) => (
+          <View key={wi} style={{ flexDirection: 'column', gap }}>
+            {week.map((day, di) => (
               <View
-                key={dIdx}
-                style={[
-                  styles.cell,
-                  {
-                    width: cellSize,
-                    height: cellSize,
-                    borderRadius: cellSize * 0.2,
-                    margin: gap / 2,
-                    backgroundColor: day.checked ? checkedColor : emptyColor,
-                  },
-                ]}
+                key={di}
+                style={{
+                  width: cellSize,
+                  height: cellSize,
+                  borderRadius: 2,
+                  backgroundColor: day?.checked
+                    ? grassColor(true, theme, 0.5)
+                    : (theme === 'light' ? colors.grassL[0] : colors.grassD[0]),
+                }}
               />
             ))}
           </View>
@@ -78,16 +102,3 @@ export default function GrassGrid({ data, cellSize = 10, gap = 2, darkCard = fal
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  scrollContent: {
-    paddingVertical: 4,
-  },
-  grid: {
-    flexDirection: 'row',
-  },
-  week: {
-    flexDirection: 'column',
-  },
-  cell: {},
-});
